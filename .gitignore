@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.next/
+.wrangler/
+.vinext/
+*.tsbuildinfo
+*.log
+*.pid
+test-results/
+playwright-report/
+.env*
+.dev.vars*
+.DS_Store
