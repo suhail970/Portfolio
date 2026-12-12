@@ -1,6 +1,9 @@
 "use client";
 
-import { CSSProperties, FormEvent, MouseEvent, Suspense, lazy, useEffect, useRef, useState } from "react";
+import { CSSProperties, MouseEvent, Suspense, lazy, useEffect, useRef, useState } from "react";
+import ContactSection from "./components/ContactSection";
+import FooterSection from "./components/FooterSection";
+import ProfileImageSlideshow from "./components/ProfileImageSlideshow";
 
 const InteractiveHeroModel = lazy(() => import("./components/InteractiveHeroModel"));
 
@@ -497,8 +500,6 @@ export default function Home() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [active, setActive] = useState("home");
   const [progress, setProgress] = useState(0);
-  const [copied, setCopied] = useState("");
-  const [sent, setSent] = useState(false);
   const [terminal, setTerminal] = useState("whoami");
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const nebulaRef = useRef<HTMLDivElement>(null);
@@ -517,8 +518,14 @@ export default function Home() {
 
   useEffect(() => {
     if (!paletteOpen) return;
-    const frame = window.requestAnimationFrame(() => paletteInputRef.current?.focus());
-    return () => window.cancelAnimationFrame(frame);
+    const focusInput = () => paletteInputRef.current?.focus({ preventScroll: true });
+    focusInput();
+    const frame = window.requestAnimationFrame(focusInput);
+    const timer = window.setTimeout(focusInput, 300);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
   }, [paletteOpen]);
 
   useEffect(() => {
@@ -554,7 +561,7 @@ export default function Home() {
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pointermove", onPointer, { passive: true });
     const revealTargets = document.querySelectorAll<HTMLElement>(
-      ".section-kicker,.section-heading,.about-grid>*,.stat-grid article,.skill-card,.project-card,.leetcode-console>*,.timeline-card,.achievement-grid article,.terminal-window,.contact-grid>*"
+      ".section-kicker,.section-heading,.about-grid>*,.stat-grid article,.skill-card,.project-card,.leetcode-console>*,.timeline-card,.achievement-grid article,.terminal-window,.cf-contact__top,.cf-contact__left,.cf-phone-wrap"
     );
     revealTargets.forEach((element, index) => {
       element.classList.add("scroll-reveal");
@@ -573,10 +580,6 @@ export default function Home() {
     return () => { clearTimeout(timer); if (pointerFrame) cancelAnimationFrame(pointerFrame); observer.disconnect(); window.removeEventListener("keydown", onKey); window.removeEventListener("scroll", onScroll); window.removeEventListener("pointermove", onPointer); };
   }, []);
 
-  const copy = async (value: string, key: string) => {
-    await navigator.clipboard.writeText(value); setCopied(key); setTimeout(() => setCopied(""), 1600);
-  };
-  const sendMessage = (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); setSent(true); event.currentTarget.reset(); setTimeout(() => setSent(false), 3500); };
   const jump = (id: string) => { document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); setPaletteOpen(false); setMenuOpen(false); };
   const toggleTheme = () => {
     const nextTheme = theme === "dark" ? "light" : "dark";
@@ -644,9 +647,8 @@ export default function Home() {
           <div><h2>Engineer by logic.<br/><em>Builder</em> by instinct.</h2><p className="about-lead">S. Abdul Gafoor Suhail is a Computer Science and Engineering student with a strong foundation in Java, Python, web engineering, MySQL, and AI automation workflows using n8n.</p><p>He enjoys building AI-powered chatbots, automation systems, and full-stack applications—focused on practical, intelligent, and human-friendly digital solutions.</p></div>
           <div className="profile-panel tilt-card" {...tilt}>
             <div className="profile-top">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/identity/suhail-human.jpg" alt="Suhail outdoors" />
-              <div><span>STUDENT // BUILDER</span><strong>Hindusthan Institute<br/>of Technology</strong></div>
+              <ProfileImageSlideshow theme={theme} />
+              <div className="profile-caption"><span>STUDENT // BUILDER</span><strong>Hindusthan Institute<br/>of Technology</strong></div>
             </div>
             <div className="education"><span>Education</span><strong>B.E. Computer Science &amp; Engineering</strong><small>Coimbatore · 2023—2027</small></div>
           </div>
@@ -699,12 +701,9 @@ export default function Home() {
         <div className="terminal-window"><div className="terminal-bar"><div><i/><i/><i/></div><span>suhail@portfolio:~</span><small>⌘K</small></div><div className="terminal-body"><div className="terminal-commands">{["whoami", "skills", "projects", "contact"].map((cmd) => <button key={cmd} className={terminal === cmd ? "active" : ""} onClick={() => setTerminal(cmd)}>./{cmd}</button>)}</div><div className="terminal-output"><span>$ {terminal}</span>{terminal === "whoami" && <p>S. Abdul Gafoor Suhail<br/><b>Java Full Stack Developer · AI Automation Enthusiast</b></p>}{terminal === "skills" && <p>Java / Spring Boot / React / MySQL / n8n / AI Agents</p>}{terminal === "projects" && <p>03 missions loaded. <button onClick={() => jump("projects")}>Open project index →</button></p>}{terminal === "contact" && <p>Channel open: <a href="mailto:suhailnisha970@gmail.com">suhailnisha970@gmail.com</a></p>}</div></div></div>
       </section>
 
-      <section className="contact section-pad" id="contact">
-        <div className="section-shell"><div className="section-kicker">07 / OPEN CHANNEL</div><div className="contact-grid"><div className="contact-copy"><h2>Let&apos;s build<br/>something <em>alive.</em></h2><p>Have a project, internship, collaboration, or ambitious idea? My inbox is open.</p><div className="contact-links"><button onClick={() => copy("suhailnisha970@gmail.com", "email")}><span>Email</span><strong>suhailnisha970@gmail.com</strong><i>{copied === "email" ? "Copied!" : "Copy"}</i></button><button onClick={() => copy("+91 6380982009", "phone")}><span>Phone</span><strong>+91 6380982009</strong><i>{copied === "phone" ? "Copied!" : "Copy"}</i></button></div><div className="socials"><a href={links.github} target="_blank" rel="noreferrer">GitHub ↗</a><a href={links.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a><a href={links.leetcode} target="_blank" rel="noreferrer">LeetCode ↗</a></div></div>
-          <form className="contact-form" onSubmit={sendMessage}><div className="field"><label htmlFor="name">01 / Your name</label><input id="name" name="name" placeholder="How should I address you?" required /></div><div className="field"><label htmlFor="email">02 / Email address</label><input id="email" name="email" type="email" placeholder="you@company.com" required /></div><div className="field"><label htmlFor="message">03 / Message</label><textarea id="message" name="message" placeholder="Tell me about the idea..." rows={5} required /></div><button className={`submit-button ${sent ? "sent" : ""}`} type="submit">{sent ? "MESSAGE RECEIVED ✓" : "SEND TRANSMISSION ↗"}</button></form></div></div>
-      </section>
+      <ContactSection />
 
-      <footer><div className="section-shell"><div className="footer-brand">Suhail</div><p>Designed &amp; built by Suhail · Coimbatore, India</p><button onClick={() => jump("home")}>Back to top ↑</button></div></footer>
+      <FooterSection />
 
       <div
         className={`palette-backdrop ${paletteOpen ? "open" : ""}`}

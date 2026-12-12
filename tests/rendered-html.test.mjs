@@ -57,7 +57,7 @@ test("keeps the interactive hero assets and accessibility fallbacks wired", asyn
   assert.match(page, /new IntersectionObserver/);
   assert.match(page, /prefers-reduced-motion: reduce/);
   assert.match(page, /aria-label="Command palette"/);
-  assert.match(page, /paletteInputRef\.current\?\.focus\(\)/);
+  assert.match(page, /paletteInputRef\.current\?\.focus\(/);
   assert.doesNotMatch(page, /autoFocus=/);
 
   assert.match(css, /\.liquid-reveal-hero\s*\{/);

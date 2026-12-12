@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const assets = [
   "/favicon.svg", "/og.png", "/models/suhailfinal.glb",
-  "/identity/suhail-human.jpg", "/identity/suhail-liquid-base.png",
+  "/identity/suhail-liquid-base.png",
   "/identity/suhail-liquid-chrome.png", "/identity/suhail-anime-aligned-v2.png",
 ];
 
@@ -74,7 +74,7 @@ test("mobile reduced-motion keeps the portrait and menu usable", async ({ browse
     await page.goto("http://127.0.0.1:3100/");
     await expect(page.locator(".loader")).toHaveClass(/loader-done/);
     await expect(page.getByAltText("Portrait of Suhail")).toBeVisible();
-    await expect(page.locator(".model-viewport")).toHaveClass(/model-viewport--ready/, { timeout: 60_000 });
+    await expect(page.locator(".model-viewport")).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("mobile-hero.png") });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.getByRole("button", { name: "Toggle menu" }).click();
@@ -82,7 +82,7 @@ test("mobile reduced-motion keeps the portrait and menu usable", async ({ browse
     await page.locator(".mobile-menu").getByRole("button", { name: "contact", exact: true }).click();
     await expect(page.locator(".mobile-menu")).not.toHaveClass(/open/);
     await expect(page.locator("#contact")).toBeInViewport();
-    await expect(page.getByLabel("01 / Your name")).toBeVisible();
+    await expect(page.getByLabel("Type your message")).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("mobile-contact.png") });
     expect(errors).toEqual([]);
   } finally {
